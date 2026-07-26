@@ -66,6 +66,12 @@ const updated = setModuleSource(vbaProjectBin, "Module1", newSource);
 `setModuleSource` reads its own output back before returning it, and throws rather than hand over
 a project it cannot itself parse.
 
+**A digitally signed project is refused.** Its signature is a hash over the very source being
+replaced, so any rewrite invalidates it, and there is no key here to re-sign with. Carrying the
+signature across would leave a file that reports itself as tampered with; emptying or removing it
+would be guessing at what Office does next. `isSigned(bin)` reports it so a host can say so first.
+Reading and running a signed project's macros is unaffected.
+
 ## What VBA actually does, which is the point
 
 The coercion rules are where a naive implementation quietly goes wrong, so they are pinned by test:

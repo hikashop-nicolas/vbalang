@@ -12,7 +12,7 @@ export { compressOvba } from "./ovba-compress.js";
 
 // --- the project: modules and their source ------------------------------------
 export { decompressOvba, readVbaProject, subNames, type VbaModule, type VbaProject } from "./project.js";
-export { setModuleSource, VbaWriteError } from "./write.js";
+export { isSigned, setModuleSource, VbaWriteError } from "./write.js";
 
 // --- the language --------------------------------------------------------------
 export { lex, KEYWORDS, VbaSyntaxError, type Token, type TokenKind } from "./lex.js";

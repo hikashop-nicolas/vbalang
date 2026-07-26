@@ -57,8 +57,29 @@ function forEachDirRecord(dir: Uint8Array, visit: (id: number, body: number, siz
 }
 
 /**
+ * Whether a project carries a digital signature. Office keeps these in their own root streams, all
+ * named after `_VBA_SIGNATURE` (the legacy Authenticode blob, and the newer agile and V3 variants),
+ * so the prefix is matched rather than each exact name.
+ */
+export function isSigned(bin: Uint8Array): boolean {
+  if (!isCfb(bin)) return false;
+  try {
+    return readCfb(bin).paths().some((p) => /^\/_vba_signature/i.test(p.path));
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Replace one module's source inside a vbaProject.bin and return the new bytes.
  * Throws a VbaWriteError, having changed nothing, when the project cannot be rewritten faithfully.
+ *
+ * A SIGNED project is refused. Its signature is a hash over the very source being replaced, so any
+ * rewrite invalidates it, and there is no key here to re-sign with. The three things that could be
+ * done instead are all worse: carrying the signature across unchanged leaves a file that reports
+ * itself as tampered with, emptying its stream leaves Office reading a zero-length signature, and
+ * removing the stream outright means unlinking a node from the directory's red-black tree, which
+ * this writer deliberately does not touch. Refusing says what is wrong; the others guess.
  */
 export function setModuleSource(bin: Uint8Array, moduleName: string, source: string): Uint8Array {
   if (!isCfb(bin)) throw new VbaWriteError("this workbook's macro project is not a compound file");
@@ -67,6 +88,11 @@ export function setModuleSource(bin: Uint8Array, moduleName: string, source: str
     cfb = readCfb(bin);
   } catch (e) {
     throw new VbaWriteError(`this workbook's macro project could not be read: ${(e as Error).message}`);
+  }
+  if (isSigned(bin)) {
+    throw new VbaWriteError(
+      "these macros are digitally signed, and editing them would invalidate the signature with no key here to re-sign",
+    );
   }
   const project = readVbaProject(bin);
   if (!project) throw new VbaWriteError("this workbook has no macro project to write to");

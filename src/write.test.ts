@@ -4,7 +4,7 @@ import { unzipSync } from "fflate";
 import { readCfb } from "./cfb.js";
 import { writeCfb } from "./cfb-write.js";
 import { readVbaProject } from "./project.js";
-import { setModuleSource, VbaWriteError } from "./write.js";
+import { isSigned, setModuleSource, VbaWriteError } from "./write.js";
 
 // The reader is the oracle for the writer, as the decompressor is
 // for the compressor: a rewritten project must read back the way the original did, minus exactly
@@ -135,5 +135,50 @@ describe("the verify-before-return rule", () => {
         expect(readVbaProject(out)!.modules.find((m) => m.name === mod.name)!.source, `${file} ${mod.name}`).toBe(text);
       }
     }
+  });
+});
+
+describe("a signed project", () => {
+  /** Rename a root stream in a built CFB, to stand in for a signature Office would have written. */
+  function renameRootStream(original: Uint8Array, from: string, to: string): Uint8Array {
+    // Rewrite it through our own writer first: that lays the directory out as one contiguous run
+    // from the sector the header names, which is what the patch below assumes. An Excel-written
+    // file's directory chain need not be contiguous.
+    const bin = writeCfb(readCfb(original));
+    const out = new Uint8Array(bin);
+    const dv = new DataView(out.buffer);
+    const cfb = readCfb(bin);
+    const index = cfb.entries.findIndex((e) => e.name === from);
+    if (index < 0) throw new Error(`no ${from} stream to rename`);
+    // The directory sits at its own sector; find it the way the header points at it.
+    const dirStart = dv.getUint32(48, true);
+    const at = 512 + dirStart * 512 + index * 128;
+    for (let i = 0; i < 32; i++) dv.setUint16(at + i * 2, i < to.length ? to.charCodeAt(i) : 0, true);
+    dv.setUint16(at + 64, (to.length + 1) * 2, true);
+    return out;
+  }
+
+  const signed = (): Uint8Array => renameRootStream(projectOf("macros-cp950.xlsm"), "PROJECTwm", "_VBA_SIGNATURE");
+
+  it("is recognised as signed", () => {
+    expect(isSigned(projectOf("macros-cp950.xlsm"))).toBe(false);
+    expect(isSigned(signed())).toBe(true);
+    expect(isSigned(new Uint8Array([1, 2, 3]))).toBe(false);
+  });
+
+  it("recognises the agile and V3 variants too", () => {
+    for (const name of ["_VBA_SIGNATURE_AGILE", "_VBA_SIGNATURE_V3"]) {
+      expect(isSigned(renameRootStream(projectOf("macros-cp950.xlsm"), "PROJECTwm", name)), name).toBe(true);
+    }
+  });
+
+  it("is refused rather than rewritten with a signature that no longer matches", () => {
+    expect(() => setModuleSource(signed(), "Module1", "Sub A()\r\nEnd Sub\r\n"))
+      .toThrow(/digitally signed/);
+  });
+
+  it("still reads, so a signed workbook can be opened and its macros run", () => {
+    // Refusing to WRITE must not stop anything else: the source is still there to read and run.
+    expect(readVbaProject(signed())!.modules.find((m) => m.name === "Module1")!.source).toContain("Button1_Click");
   });
 });
