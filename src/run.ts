@@ -70,6 +70,12 @@ export interface RunOptions {
   maxSteps?: number;
   /** What Err.Source reports: the application running the macro. */
   hostName?: string;
+  /**
+   * Answer a MsgBox that asks a question (vbYesNo and friends), returning a vbYes / vbNo /
+   * vbOK / vbCancel code. Without it such a MsgBox stops the run rather than answering for the
+   * user, since the branch it guards is usually the destructive one.
+   */
+  ask?: (prompt: string, buttons: number) => number;
 }
 
 export interface RunResult {
@@ -488,7 +494,11 @@ export class VbaInterpreter {
     const fn = builtins[name.toUpperCase()];
     if (fn) {
       if (rawArgs?.some((a) => a.name)) throw new VbaError(`${name} does not take named arguments`, 449, line);
-      return fn(args, { output: (t) => { this.messages.push(t); this.options.output?.(t); }, lastError: () => this.lastError });
+      return fn(args, {
+        output: (t) => { this.messages.push(t); this.options.output?.(t); },
+        lastError: () => this.lastError,
+        ...(this.options.ask ? { ask: this.options.ask } : {}),
+      });
     }
     if (slot) return slot.value;
     // The guiding rule: name what is missing and stop, rather than carry on with a wrong answer.

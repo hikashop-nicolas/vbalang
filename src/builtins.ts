@@ -14,6 +14,13 @@ export interface BuiltinCtx {
   /** MsgBox and Debug.Print go here; a browser must not block on a dialog. */
   output: (text: string) => void;
   lastError: () => VbaError | null;
+  /**
+   * Answer a MsgBox that asks a question, returning one of the vbYes / vbNo / vbOK / vbCancel
+   * codes. Absent, a question is refused rather than answered: a macro branching on the reply is
+   * usually about to do something irreversible, and picking its default for it is not the host's
+   * call to make. A plain notice (no buttons) never comes here.
+   */
+  ask?: (prompt: string, buttons: number) => number;
 }
 
 type Builtin = (args: VbaValue[], ctx: BuiltinCtx) => VbaValue;
@@ -190,10 +197,23 @@ export const builtins: Record<string, Builtin> = {
 
   // --- interaction -----------------------------------------------------------
   MSGBOX: (a, ctx) => {
-    // A browser must not block on a dialog, and a macro that stopped for one would never finish.
-    // The text is collected and shown after the run instead.
-    ctx.output(str(a, 0));
-    return 1; // vbOK, so `If MsgBox(...) = vbOK` behaves
+    const prompt = str(a, 0);
+    // The button set lives in the low 4 bits of the second argument; the rest is the icon and the
+    // default-button flags. 0 (or vbOKOnly) is a notice, and a notice does not need an answer.
+    const buttons = has(a, 1) ? num(a, 1) : 0;
+    if ((buttons & 0x0f) === 0) {
+      // A browser must not block on a dialog, and a macro that stopped for one would never finish.
+      // The text is collected and shown after the run instead.
+      ctx.output(prompt);
+      return 1; // vbOK, so `If MsgBox(...) = vbOK` behaves
+    }
+    if (!ctx.ask) {
+      throw new VbaError(
+        `MsgBox asked "${prompt}" and this host has no way to answer it, so the macro stopped rather than choose for you`,
+        5,
+      );
+    }
+    return ctx.ask(prompt, buttons);
   },
   INPUTBOX: (): VbaValue => {
     throw new VbaError("InputBox needs someone to answer it, which a macro run cannot do", 5);

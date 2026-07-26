@@ -330,8 +330,25 @@ describe("refusing rather than approximating", () => {
 
   it("collects MsgBox text instead of blocking on a dialog", () => {
     expect(messages('MsgBox "done"')).toEqual(["done"]);
-    // It still answers vbOK so `If MsgBox(...) = vbOK` takes the branch its author meant.
-    expect(valueOf('Dim r\nIf MsgBox("go?", vbYesNo) = vbOK Then r = "yes"')).toBe("yes");
+    // A notice still answers vbOK, so `If MsgBox(...) = vbOK` takes the branch its author meant.
+    expect(valueOf('Dim r\nIf MsgBox("go?") = vbOK Then r = "yes"')).toBe("yes");
+  });
+
+  it("stops on a MsgBox that asks a question no one can answer", () => {
+    // vbYesNo cannot return vbOK, so answering one without asking would take a branch its author
+    // guarded on purpose - and it is usually the destructive one.
+    expect(() => valueOf('Dim r\nr = MsgBox("delete it?", vbYesNo)')).toThrow(/no way to answer/);
+  });
+
+  it("uses the host's answer when it has one", () => {
+    const askYes = new VbaInterpreter(parseModule('Function T()\nT = MsgBox("delete it?", vbYesNo + vbQuestion)\nEnd Function'), {
+      ask: (_prompt, buttons) => (buttons & 0x0f) === 4 ? 6 : 1, // vbYesNo -> vbYes
+    });
+    expect(askYes.run("T").value).toBe(6);
+    const askNo = new VbaInterpreter(parseModule('Function T()\nT = MsgBox("delete it?", vbYesNo)\nEnd Function'), {
+      ask: () => 7, // vbNo
+    });
+    expect(askNo.run("T").value).toBe(7);
   });
 
   it("passes Attribute and Option lines over without complaint", () => {

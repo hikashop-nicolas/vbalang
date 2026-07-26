@@ -96,6 +96,19 @@ The `.xlsm` files under `src/fixtures/` are Apache POI test data (Apache-2.0); t
 recorded in `src/fixtures/README.md`. They are real files written by real copies of Excel, in two
 different code pages, which is the only way the container work could be checked honestly.
 
+## Asking the user something
+
+`MsgBox "done"` is collected and handed back with the run. `MsgBox("delete it?", vbYesNo)` is a
+different thing: the macro branches on the answer, and that branch is usually the destructive one.
+Without an `ask` option the run **stops** rather than picking a reply, since a host answering for
+the user is how a macro ends up deleting something nobody agreed to.
+
+```js
+new VbaInterpreter(module, {
+  ask: (prompt, buttons) => (confirm(prompt) ? 6 : 7),  // vbYes / vbNo
+});
+```
+
 ## Not implemented
 
 Classes (`New`), `InputBox`, and anything reaching outside the page: files, the network, `Shell`,
