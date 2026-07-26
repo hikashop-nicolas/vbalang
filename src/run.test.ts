@@ -340,6 +340,20 @@ describe("refusing rather than approximating", () => {
     expect(() => valueOf('Dim r\nr = MsgBox("delete it?", vbYesNo)')).toThrow(/no way to answer/);
   });
 
+  it("reads a lazy global fresh, so Set captures what it named", () => {
+    // ActiveSheet is a property: `Set ws = ActiveSheet` takes the sheet active AT THAT MOMENT, not
+    // a handle that keeps following whatever becomes active later.
+    let which = "first";
+    const globals = new Map<string, VbaValue | { lazy: () => VbaValue }>([
+      // Each read hands out an object bound to the name that is current right now, and Switch
+      // changes which one that is - the way Activate changes the active sheet mid-run.
+      ["CURRENT", { lazy: () => { const mine = which; return { typeName: "Thing", get: (n: string) => (n.toLowerCase() === "switch" ? ((which = "second"), EMPTY) : mine) }; } }],
+    ]);
+    const m = parseModule('Function T()\nDim a\nSet a = Current\nCurrent.Switch\nT = a.Name & "/" & Current.Name\nEnd Function');
+    const value = new VbaInterpreter(m, { globals: globals as Map<string, VbaValue> }).run("T").value;
+    expect(value).toBe("first/second");
+  });
+
   it("uses the host's answer when it has one", () => {
     const askYes = new VbaInterpreter(parseModule('Function T()\nT = MsgBox("delete it?", vbYesNo + vbQuestion)\nEnd Function'), {
       ask: (_prompt, buttons) => (buttons & 0x0f) === 4 ? 6 : 1, // vbYesNo -> vbYes

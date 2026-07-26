@@ -21,9 +21,9 @@ export { parseExpression, parseModule } from "./parse.js";
 
 // --- values and coercion --------------------------------------------------------
 export {
-  compare, EMPTY, isNull, isObject, like, NOTHING, NULL, numToVbaString, scalarOf, toBool, toNumber,
-  toStr, typeName, VbaArray, VbaError,
-  type VbaObject, type VbaScalar, type VbaValue,
+  compare, EMPTY, isLazyGlobal, isNull, isObject, like, NOTHING, NULL, numToVbaString, scalarOf,
+  toBool, toNumber, toStr, typeName, VbaArray, VbaError,
+  type LazyGlobal, type VbaObject, type VbaScalar, type VbaValue,
 } from "./value.js";
 
 // --- running ---------------------------------------------------------------------

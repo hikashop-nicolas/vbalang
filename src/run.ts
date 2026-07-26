@@ -1,7 +1,7 @@
 import type { Arg, Expr, Module, Procedure, Stmt } from "./ast.js";
 import {
-  compare, EMPTY, isObject, like, NOTHING, NULL, numToVbaString, scalarOf, toBool, toNumber, toStr,
-  typeName, VbaArray, VbaError, type VbaObject, type VbaValue,
+  compare, EMPTY, isLazyGlobal, isObject, like, NOTHING, NULL, numToVbaString, scalarOf, toBool, toNumber, toStr,
+  typeName, VbaArray, VbaError, type LazyGlobal, type VbaObject, type VbaValue,
 } from "./value.js";
 import { builtins } from "./builtins.js";
 
@@ -62,8 +62,9 @@ class ErrObject implements VbaObject {
 }
 
 export interface RunOptions {
-  /** Names the host provides: Range, Cells, Worksheets, Application, ... */
-  globals?: Map<string, VbaValue>;
+  /** Names the host provides: Range, Cells, Worksheets, Application, ... A LazyGlobal is read
+      fresh on every evaluation, which is what a property like ActiveSheet needs. */
+  globals?: Map<string, VbaValue | LazyGlobal>;
   /** Called for MsgBox and Debug.Print, since a browser must not block on a dialog. */
   output?: (text: string) => void;
   /** Stops a runaway loop from hanging the tab. */
@@ -485,7 +486,10 @@ export class VbaInterpreter {
       return this.callProcedure(proc, slots);
     }
     // The host may shadow an intrinsic, so its globals are consulted first.
-    const global = this.globals.get(name.toUpperCase()) ?? this.intrinsics.get(name.toUpperCase());
+    const raw = this.globals.get(name.toUpperCase()) ?? this.intrinsics.get(name.toUpperCase());
+    // A lazy global is a PROPERTY: it is read now, so `Set ws = ActiveSheet` captures what is
+    // active at this moment rather than a handle that keeps following the active sheet.
+    const global = isLazyGlobal(raw) ? raw.lazy() : raw;
     if (global !== undefined) {
       if (args.length === 0) return global;
       if (isObject(global)) return global.get("", args, argNamesOf(rawArgs ?? []));

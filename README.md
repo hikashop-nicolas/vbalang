@@ -96,6 +96,17 @@ The `.xlsm` files under `src/fixtures/` are Apache POI test data (Apache-2.0); t
 recorded in `src/fixtures/README.md`. They are real files written by real copies of Excel, in two
 different code pages, which is the only way the container work could be checked honestly.
 
+## A host property, not a host handle
+
+`ActiveSheet` is a **property**: `Set ws = ActiveSheet` captures the sheet that was active then,
+and a later Activate must not drag `ws` along with it. A plain entry in `globals` cannot say that,
+since the same object comes back every time, so a global may instead be a thunk that is read fresh
+on every evaluation:
+
+```js
+globals.set("ACTIVESHEET", { lazy: () => new WorksheetObject(host, host.activeSheet) });
+```
+
 ## Asking the user something
 
 `MsgBox "done"` is collected and handed back with the run. `MsgBox("delete it?", vbYesNo)` is a

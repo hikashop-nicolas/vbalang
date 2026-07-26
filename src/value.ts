@@ -65,6 +65,19 @@ export interface VbaObject {
   defaultValue?(): VbaValue;
 }
 
+/**
+ * A global whose value is read fresh every time the name is evaluated. `ActiveSheet` is the
+ * reason: it is a property, so `Set ws = ActiveSheet` captures the sheet that was active THEN.
+ * A plain object in the globals map cannot express that, since the same object is handed out
+ * every time and would follow the selection around.
+ */
+export interface LazyGlobal {
+  readonly lazy: () => VbaValue;
+}
+
+export const isLazyGlobal = (v: unknown): v is LazyGlobal =>
+  typeof v === "object" && v !== null && typeof (v as LazyGlobal).lazy === "function" && !("typeName" in v);
+
 export const isObject = (v: VbaValue): v is VbaObject =>
   typeof v === "object" && v !== null && !(v instanceof VbaArray) && "typeName" in v;
 
