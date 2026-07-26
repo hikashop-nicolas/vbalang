@@ -1,0 +1,24 @@
+{
+  "name": "vbalang",
+  "version": "0.1.0",
+  "description": "VBA for JavaScript: read a macro project out of an Office file, parse it, run it against your own object model, and write edited source back. Browser-only, no Microsoft binaries, no network.",
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepare": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "fflate": "^0.8.2",
+    "typescript": "^6.0.3",
+    "vitest": "^4.0.0"
+  }
+}
