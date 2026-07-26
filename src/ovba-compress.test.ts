@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { unzipSync } from "fflate";
-import { compressOvba } from "./ovba-compress";
-import { decompressOvba, readVbaProject } from "./project";
-import { readCfb } from "./cfb";
+import { compressOvba } from "./ovba-compress.js";
+import { decompressOvba, readVbaProject } from "./project.js";
+import { readCfb } from "./cfb.js";
 
 // The decompressor sheetedit already has, and which has been proven
 // against real Excel-written files, is the oracle here: compress then decompress must be identity.

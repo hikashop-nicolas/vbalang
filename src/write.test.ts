@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { unzipSync } from "fflate";
-import { readCfb } from "./cfb";
-import { writeCfb } from "./cfb-write";
-import { readVbaProject } from "./project";
-import { setModuleSource, VbaWriteError } from "./write";
+import { readCfb } from "./cfb.js";
+import { writeCfb } from "./cfb-write.js";
+import { readVbaProject } from "./project.js";
+import { setModuleSource, VbaWriteError } from "./write.js";
 
 // The reader is the oracle for the writer, as the decompressor is
 // for the compressor: a rewritten project must read back the way the original did, minus exactly

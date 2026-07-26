@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { isCfb, readCfb } from "./cfb";
-import { decompressOvba, readVbaProject, subNames } from "./project";
+import { isCfb, readCfb } from "./cfb.js";
+import { decompressOvba, readVbaProject, subNames } from "./project.js";
 import { unzipSync } from "fflate";
 
 // Reading a VBA project, no execution.

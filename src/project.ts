@@ -1,4 +1,4 @@
-import { isCfb, readCfb } from "./cfb";
+import { isCfb, readCfb } from "./cfb.js";
 
 // ---------------------------------------------------------------------------
 // VBA project reading

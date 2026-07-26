@@ -1,4 +1,4 @@
-import type { CfbFile } from "./cfb";
+import type { CfbFile } from "./cfb.js";
 
 // ---------------------------------------------------------------------------
 // Compound File Binary (CFB) writer

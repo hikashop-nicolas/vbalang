@@ -1,7 +1,7 @@
-import { isCfb, readCfb, type CfbFile } from "./cfb";
-import { writeCfb } from "./cfb-write";
-import { compressOvba } from "./ovba-compress";
-import { decompressOvba, readVbaProject } from "./project";
+import { isCfb, readCfb, type CfbFile } from "./cfb.js";
+import { writeCfb } from "./cfb-write.js";
+import { compressOvba } from "./ovba-compress.js";
+import { decompressOvba, readVbaProject } from "./project.js";
 
 // ---------------------------------------------------------------------------
 // Writing macro source back

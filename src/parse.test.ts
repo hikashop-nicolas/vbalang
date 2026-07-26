@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { unzipSync } from "fflate";
-import { lex, VbaSyntaxError } from "./lex";
-import { parseExpression, parseModule } from "./parse";
-import { readVbaProject } from "./project";
-import type { Expr, Stmt } from "./ast";
+import { lex, VbaSyntaxError } from "./lex.js";
+import { parseExpression, parseModule } from "./parse.js";
+import { readVbaProject } from "./project.js";
+import type { Expr, Stmt } from "./ast.js";
 
 // The parser is checked on constructed source for the awkward
 // corners, and then on the real macros in the fixtures, which is the test that matters: source

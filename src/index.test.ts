@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import * as vbalang from "./index";
+import * as vbalang from "./index.js";
 
 // The package's public surface. A consumer imports from here and nowhere else, so anything a host
 // genuinely needs has to be exported, and the check that it is belongs in the library.

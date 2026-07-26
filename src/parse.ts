@@ -1,5 +1,5 @@
-import type { Arg, BinOp, CaseClause, CaseTest, Expr, Module, Param, Procedure, Stmt, VarDecl } from "./ast";
-import { lex, VbaSyntaxError, type Token } from "./lex";
+import type { Arg, BinOp, CaseClause, CaseTest, Expr, Module, Param, Procedure, Stmt, VarDecl } from "./ast.js";
+import { lex, VbaSyntaxError, type Token } from "./lex.js";
 
 // ---------------------------------------------------------------------------
 // VBA parser

@@ -1,9 +1,9 @@
-import type { Arg, Expr, Module, Procedure, Stmt } from "./ast";
+import type { Arg, Expr, Module, Procedure, Stmt } from "./ast.js";
 import {
   compare, EMPTY, isObject, like, NOTHING, NULL, numToVbaString, scalarOf, toBool, toNumber, toStr,
   typeName, VbaArray, VbaError, type VbaObject, type VbaValue,
-} from "./value";
-import { builtins } from "./builtins";
+} from "./value.js";
+import { builtins } from "./builtins.js";
 
 // ---------------------------------------------------------------------------
 // VBA interpreter

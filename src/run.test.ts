@@ -1,10 +1,10 @@
 import { readFileSync } from "node:fs";
 import { unzipSync } from "fflate";
 import { describe, expect, it } from "vitest";
-import { parseModule } from "./parse";
-import { readVbaProject } from "./project";
-import { runMacro, VbaInterpreter } from "./run";
-import { EMPTY, NOTHING, NULL, VbaArray, VbaError, type VbaObject, type VbaValue } from "./value";
+import { parseModule } from "./parse.js";
+import { readVbaProject } from "./project.js";
+import { runMacro, VbaInterpreter } from "./run.js";
+import { EMPTY, NOTHING, NULL, VbaArray, VbaError, type VbaObject, type VbaValue } from "./value.js";
 
 // These pin the coercion corners that make VBA VBA: True is -1,
 // Empty and Null are different things, + is not &, and the operators that look arithmetic are not.

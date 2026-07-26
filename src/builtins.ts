@@ -1,7 +1,7 @@
 import {
   EMPTY, isObject, NULL, numToVbaString, scalarOf, toBool, toNumber, toStr, typeName, VbaArray,
   VbaError, type VbaValue,
-} from "./value";
+} from "./value.js";
 
 // VBA's built-in function library. The set real macros actually
 // reach for. Anything not here is refused by name at the call site rather than silently returning
